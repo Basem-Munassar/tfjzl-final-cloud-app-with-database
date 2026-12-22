@@ -10,6 +10,7 @@ class ExamSubmissionTests(TestCase):
         user_model = get_user_model()
         self.user = user_model.objects.create_user(
             username='learner',
+            first_name='Learner',
             password='test-password',
         )
         self.other_user = user_model.objects.create_user(
@@ -174,3 +175,41 @@ class ExamSubmissionTests(TestCase):
 
         self.client.force_login(self.other_user)
         self.assertEqual(self.client.get(result_url).status_code, 404)
+
+    def test_passed_result_displays_congratulations_and_correct_answers(self):
+        self.question.grade = 100
+        self.question.save()
+        submission = Submission.objects.create(enrollment=self.enrollment)
+        submission.choices.set(
+            [self.correct_choice, self.second_correct_choice]
+        )
+        result_url = reverse(
+            'onlinecourse:exam_result',
+            args=(self.course.id, submission.id),
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(result_url)
+
+        self.assertContains(response, 'Congratulations, Learner!')
+        self.assertContains(response, 'score 100/100')
+        self.assertContains(response, 'Correct answer: Correct')
+        self.assertContains(response, 'Incorrect')
+
+    def test_failed_result_displays_wrong_and_unselected_answers(self):
+        submission = Submission.objects.create(enrollment=self.enrollment)
+        submission.choices.add(self.incorrect_choice)
+        result_url = reverse(
+            'onlinecourse:exam_result',
+            args=(self.course.id, submission.id),
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(result_url)
+
+        self.assertContains(response, 'Failed')
+        self.assertContains(response, 'Sorry, Learner!')
+        self.assertContains(response, 'score 0/100')
+        self.assertContains(response, 'Not selected: Correct')
+        self.assertContains(response, 'Wrong answer: Incorrect')
+        self.assertContains(response, 'Re-test')
