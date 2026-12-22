@@ -1,0 +1,6 @@
+Task 5 - AI Evaluation GitHub Links
+
+After committing and pushing the Task 5 changes to main:
+
+views.py: https://github.com/Basem-Munassar/tfjzl-final-cloud-app-with-database/blob/main/onlinecourse/views.py
+urls.py: https://github.com/Basem-Munassar/tfjzl-final-cloud-app-with-database/blob/main/onlinecourse/urls.py
