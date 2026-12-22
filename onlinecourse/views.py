@@ -86,7 +86,7 @@ class CourseListView(generic.ListView):
 
 class CourseDetailView(generic.DetailView):
     model = Course
-    template_name = 'onlinecourse/course_detail_bootstrap.html'
+    template_name = 'onlinecourse/course_details_bootstrap.html'
 
 
 def enroll(request, course_id):
@@ -130,7 +130,7 @@ def submit(request, course_id):
 
     return HttpResponseRedirect(
         reverse(
-            viewname='onlinecourse:exam_result',
+            viewname='onlinecourse:show_exam_result',
             args=(course.id, submission.id),
         )
     )
@@ -181,6 +181,7 @@ def show_exam_result(request, course_id, submission_id):
         'course': course,
         'grade': total_score,
         'choices': choices,
+        'selected_ids': selected_ids,
     }
     return render(request, 'onlinecourse/exam_result_bootstrap.html', context)
 

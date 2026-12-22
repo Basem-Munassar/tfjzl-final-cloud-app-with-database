@@ -73,7 +73,7 @@ class ExamSubmissionTests(TestCase):
         self.assertRedirects(
             response,
             reverse(
-                'onlinecourse:exam_result',
+                'onlinecourse:show_exam_result',
                 args=(self.course.id, submission.id),
             ),
             fetch_redirect_response=False,
@@ -137,6 +137,17 @@ class ExamSubmissionTests(TestCase):
         response = self.client.get(self.submit_url)
         self.assertEqual(response.status_code, 405)
 
+    def test_course_detail_uses_the_requested_template_filename(self):
+        response = self.client.get(
+            reverse('onlinecourse:course_details', args=(self.course.id,))
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            'onlinecourse/course_details_bootstrap.html',
+        )
+
     def test_result_score_requires_all_correct_choices_and_owns_submission(self):
         second_question = Question.objects.create(
             course=self.course,
@@ -157,7 +168,7 @@ class ExamSubmissionTests(TestCase):
             ]
         )
         result_url = reverse(
-            'onlinecourse:exam_result',
+            'onlinecourse:show_exam_result',
             args=(self.course.id, submission.id),
         )
 
@@ -167,6 +178,10 @@ class ExamSubmissionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['grade'], 60)
         self.assertEqual(response.context['course'], self.course)
+        self.assertSetEqual(
+            response.context['selected_ids'],
+            set(submission.choices.values_list('pk', flat=True)),
+        )
         self.assertQuerySetEqual(
             response.context['choices'],
             submission.choices.all(),
@@ -184,7 +199,7 @@ class ExamSubmissionTests(TestCase):
             [self.correct_choice, self.second_correct_choice]
         )
         result_url = reverse(
-            'onlinecourse:exam_result',
+            'onlinecourse:show_exam_result',
             args=(self.course.id, submission.id),
         )
         self.client.force_login(self.user)
@@ -200,7 +215,7 @@ class ExamSubmissionTests(TestCase):
         submission = Submission.objects.create(enrollment=self.enrollment)
         submission.choices.add(self.incorrect_choice)
         result_url = reverse(
-            'onlinecourse:exam_result',
+            'onlinecourse:show_exam_result',
             args=(self.course.id, submission.id),
         )
         self.client.force_login(self.user)
